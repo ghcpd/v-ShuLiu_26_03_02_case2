@@ -1,0 +1,31 @@
+# Pinned versions required to run tests with this codebase.
+# This project uses pydantic v1 APIs (root_validator, Field const=, etc.)
+# and sqlglot APIs that were renamed in v12+.
+#
+# Usage:
+#   pip install -r requirements_test.txt
+#   pip install -e . --no-deps
+
+# Core packages that must be pinned for compatibility
+pydantic>=1.9,<2
+sqlglot>=11.4.4,<12
+
+# Standalone packages (listed early to avoid pip 25+ resolver skipping them)
+setuptools
+croniter>=1.3
+dateparser>=1.1
+
+# Other runtime dependencies
+duckdb>=0.7
+pandas>=2.0
+hyperscript>=0.0.1
+jinja2>=3.0
+ruamel.yaml>=0.17
+astor>=0.8
+click>=8.0
+rich>=12.0
+requests>=2.28
+
+# Test dependencies
+pytest>=7.0,<8
+pytest-mock>=3.0
