@@ -43,7 +43,7 @@ class ModelMeta(PydanticModel):
     """Metadata for models which can be defined in SQL."""
 
     name: str
-    kind: ModelKind = ModelKind(name=ModelKindName.VIEW)
+    kind: ModelKind = Field(default_factory=lambda: ModelKind(name=ModelKindName.VIEW))
     dialect: str = ""
     cron: str = "@daily"
     owner: t.Optional[str]
@@ -66,7 +66,7 @@ class ModelMeta(PydanticModel):
     _model_kind_validator = model_kind_validator
 
     @validator("audits", pre=True)
-    def _audits_validator(cls, v: t.Any) -> t.Any:
+    def audits_validator(cls, v: t.Any) -> t.Any:
         def extract(v: exp.Expression) -> t.Tuple[str, t.Dict[str, str]]:
             kwargs = {}
 
