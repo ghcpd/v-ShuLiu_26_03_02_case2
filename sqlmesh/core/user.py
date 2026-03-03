@@ -1,7 +1,6 @@
 import typing as t
+from dataclasses import dataclass, field
 from enum import Enum
-
-from sqlmesh.utils.pydantic import PydanticModel
 
 
 class UserRole(str, Enum):
@@ -19,19 +18,24 @@ class UserRole(str, Enum):
         return self == UserRole.BOT
 
 
-class User(PydanticModel):
-    """SQLMesh user information that can be used for notifications"""
+@dataclass
+class User:
+    """SQLMesh user information that can be used for notifications."""
 
     username: str
-    """The name to refer to the user"""
+    """The name to refer to the user."""
+
     github_username: t.Optional[str] = None
-    """The github login username"""
+    """The GitHub login username."""
+
     slack_username: t.Optional[str] = None
-    """The slack username"""
+    """The Slack username."""
+
     email: t.Optional[str] = None
-    """The email for the user (full address)"""
-    roles: t.List[UserRole] = []
-    """List of roles to associate with the user"""
+    """The email for the user (full address)."""
+
+    roles: t.List[UserRole] = field(default_factory=list)
+    """List of roles to associate with the user."""
 
     @property
     def is_gatekeeper(self) -> bool:

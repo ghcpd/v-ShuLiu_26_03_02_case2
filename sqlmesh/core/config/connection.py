@@ -4,7 +4,7 @@ import abc
 import sys
 import typing as t
 
-from pydantic import Field
+from pydantic import Field, root_validator
 
 from sqlmesh.core import engine_adapter
 from sqlmesh.core.config.base import BaseConfig
@@ -13,6 +13,7 @@ from sqlmesh.core.config.common import (
     http_headers_validator,
 )
 from sqlmesh.core.engine_adapter import EngineAdapter
+from sqlmesh.utils.errors import ConfigError
 
 if sys.version_info >= (3, 9):
     from typing import Annotated, Literal
@@ -89,8 +90,10 @@ class SnowflakeConnectionConfig(_ConnectionConfig):
     """Configuration for the Snowflake connection.
 
     Args:
-        user: The Snowflake username.
-        password: The Snowflake password.
+        user: The Snowflake username. Required unless using an SSO `authenticator`.
+        password: The Snowflake password. Required unless using an SSO `authenticator`.
+        authenticator: The Snowflake authenticator (e.g. ``externalbrowser``). When set, user and
+            password are optional (SSO / external browser login flows).
         account: The Snowflake account name.
         warehouse: The optional warehouse name.
         database: The optional database name.
@@ -98,8 +101,9 @@ class SnowflakeConnectionConfig(_ConnectionConfig):
         concurrent_tasks: The maximum number of tasks that can use this connection concurrently.
     """
 
-    user: str
-    password: str
+    user: t.Optional[str] = None
+    password: t.Optional[str] = None
+    authenticator: t.Optional[str] = None
     account: str
     warehouse: t.Optional[str]
     database: t.Optional[str]
@@ -111,9 +115,23 @@ class SnowflakeConnectionConfig(_ConnectionConfig):
 
     _concurrent_tasks_validator = concurrent_tasks_validator
 
+    @root_validator
+    def _validate_credentials(cls, values: t.Dict[str, t.Any]) -> t.Dict[str, t.Any]:
+        user = values.get("user")
+        password = values.get("password")
+        authenticator = values.get("authenticator")
+
+        if not authenticator:
+            if not user:
+                raise ConfigError("Snowflake connection requires 'user' when 'authenticator' is not set.")
+            if not password:
+                raise ConfigError("Snowflake connection requires 'password' when 'authenticator' is not set.")
+
+        return values
+
     @property
     def _connection_kwargs_keys(self) -> t.Set[str]:
-        return {"user", "password", "account", "warehouse", "database", "role"}
+        return {"user", "password", "account", "warehouse", "database", "role", "authenticator"}
 
     @property
     def _engine_adapter(self) -> t.Type[EngineAdapter]:
