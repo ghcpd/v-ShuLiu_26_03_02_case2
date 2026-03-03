@@ -104,9 +104,10 @@ class SnowflakeConfig(TargetConfig):
         account: Snowflake account
         warehouse: Name of the warehouse
         database: Name of the database
-        user: Name of the user
-        password: User's password
+        user: Name of the user (optional when authenticator is provided)
+        password: User's password (optional when authenticator is provided)
         role: Role of the user
+        authenticator: The optional Snowflake authenticator type (e.g., 'externalbrowser' for SSO)
         client_session_keep_alive: A boolean flag to extend the duration of the Snowflake session beyond 4 hours
         query_tag: tag for the query in Snowflake
         connect_retries: Number of times to retry if the Snowflake connector encounters an error
@@ -115,16 +116,16 @@ class SnowflakeConfig(TargetConfig):
         retry_all: A boolean flag to retry on all Snowflake connector errors
     """
 
-    # TODO add other forms of authentication
     type: str = "snowflake"
     account: str
     warehouse: str
     database: str
-    user: str
-    password: str
-    role: t.Optional[str]
+    user: t.Optional[str] = None
+    password: t.Optional[str] = None
+    role: t.Optional[str] = None
+    authenticator: t.Optional[str] = None
     client_session_keep_alive: bool = False
-    query_tag: t.Optional[str]
+    query_tag: t.Optional[str] = None
     connect_retries: int = 0
     connect_timeout: int = 10
     retry_on_database_errors: bool = False
@@ -141,6 +142,7 @@ class SnowflakeConfig(TargetConfig):
             warehouse=self.warehouse,
             database=self.database,
             role=self.role,
+            authenticator=self.authenticator,
             concurrent_tasks=self.threads,
         )
 
