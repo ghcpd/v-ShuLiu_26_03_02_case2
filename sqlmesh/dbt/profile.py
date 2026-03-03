@@ -101,4 +101,13 @@ class Profile:
         return (targets, default_target)
 
     def to_sqlmesh(self) -> t.Dict[str, ConnectionConfig]:
-        return {name: target.to_sqlmesh() for name, target in self.targets.items()}
+        """Return the connection configuration for the default target only.
+
+        Prior to the fix this method returned every target in the profile which
+        caused callers to see unrelated connections when multiple targets were
+        defined.  We now look up ``self.default_target`` explicitly and return
+        a single-entry mapping.
+        """
+        return {
+            self.default_target: self.targets[self.default_target].to_sqlmesh()
+        }
