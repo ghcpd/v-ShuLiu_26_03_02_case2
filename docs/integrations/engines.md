@@ -182,8 +182,9 @@ sqlmesh_airflow = SQLMeshAirflow(
 ## Snowflake - Local/Built-in Scheduler
 | Option      | Description                  |  Type  | Required |
 |-------------|------------------------------|:------:|:--------:|
-| `user`      | The Snowflake username       | string |    Y     |
-| `password`  | The Snowflake password       | string |    Y     |
+| `user`      | The Snowflake username (required unless using `authenticator`) | string |    N     |
+| `password`  | The Snowflake password (required unless using `authenticator`) | string |    N     |
+| `authenticator` | The Snowflake authenticator (e.g. `externalbrowser`) for SSO login | string |    N     |
 | `account`   | The Snowflake account name   | string |    Y     |
 | `warehouse` | The Snowflake warehouse name | string |    N     |
 | `database`  | The Snowflake database name  | string |    N     |
