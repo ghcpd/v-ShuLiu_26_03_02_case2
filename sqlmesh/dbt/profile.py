@@ -100,5 +100,6 @@ class Profile:
 
         return (targets, default_target)
 
-    def to_sqlmesh(self) -> t.Dict[str, ConnectionConfig]:
-        return {name: target.to_sqlmesh() for name, target in self.targets.items()}
+    def to_sqlmesh(self) -> ConnectionConfig:
+        """Returns the SQLMesh connection config for the default target only."""
+        return self.targets[self.default_target].to_sqlmesh()
