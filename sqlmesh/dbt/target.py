@@ -106,6 +106,7 @@ class SnowflakeConfig(TargetConfig):
         database: Name of the database
         user: Name of the user
         password: User's password
+        authenticator: Optional Snowflake authenticator (e.g. "externalbrowser").
         role: Role of the user
         client_session_keep_alive: A boolean flag to extend the duration of the Snowflake session beyond 4 hours
         query_tag: tag for the query in Snowflake
@@ -122,6 +123,7 @@ class SnowflakeConfig(TargetConfig):
     database: str
     user: str
     password: str
+    authenticator: t.Optional[str] = None
     role: t.Optional[str]
     client_session_keep_alive: bool = False
     query_tag: t.Optional[str]
@@ -141,6 +143,7 @@ class SnowflakeConfig(TargetConfig):
             warehouse=self.warehouse,
             database=self.database,
             role=self.role,
+            authenticator=self.authenticator,
             concurrent_tasks=self.threads,
         )
 

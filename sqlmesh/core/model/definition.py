@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 from astor import to_source
 from pandas.core.dtypes.common import is_numeric_dtype
-from pydantic import Field
+from pydantic import Field, validator
 from sqlglot import exp
 from sqlglot.diff import ChangeDistiller, Insert, Keep
 from sqlglot.optimizer.scope import traverse_scope
@@ -24,7 +24,7 @@ from sqlmesh.core import dialect as d
 from sqlmesh.core.engine_adapter import PySparkDataFrame
 from sqlmesh.core.hooks import HookRegistry, hook
 from sqlmesh.core.macros import MacroEvaluator, MacroRegistry, macro
-from sqlmesh.core.model.common import expression_validator, parse_model_name
+from sqlmesh.core.model.common import parse_expression, parse_model_name
 from sqlmesh.core.model.kind import SeedKind
 from sqlmesh.core.model.meta import HookCall, ModelMeta
 from sqlmesh.core.model.seed import Seed, create_seed
@@ -106,13 +106,15 @@ class _Model(ModelMeta, frozen=True):
 
     expressions_: t.Optional[t.List[exp.Expression]] = Field(default=None, alias="expressions")
     python_env_: t.Optional[t.Dict[str, Executable]] = Field(default=None, alias="python_env")
-    jinja_macros: JinjaMacroRegistry = JinjaMacroRegistry()
+    jinja_macros: JinjaMacroRegistry = Field(default_factory=JinjaMacroRegistry)
 
     _path: Path = Path()
     _depends_on: t.Optional[t.Set[str]] = None
     _column_descriptions: t.Optional[t.Dict[str, str]] = None
 
-    _expressions_validator = expression_validator
+    @validator("query", "expressions_", pre=True, allow_reuse=True, check_fields=False)
+    def validate_expressions(cls, v: t.Any) -> t.Any:
+        return parse_expression(v)
 
     def render(
         self,
@@ -570,7 +572,9 @@ class SqlModel(_Model):
     _columns_to_types: t.Optional[t.Dict[str, exp.DataType]] = None
     __query_renderer: t.Optional[QueryRenderer] = None
 
-    _query_validator = expression_validator
+    @validator("query", pre=True, allow_reuse=True, check_fields=False)
+    def validate_query(cls, v: t.Any) -> t.Any:
+        return parse_expression(v)
 
     def render_query(
         self,
